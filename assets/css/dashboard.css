@@ -1,0 +1,365 @@
+/* ==========================================================================
+   KODENZO Commerce Health — Admin Dashboard styles.
+   Excludes WP-admin-chrome mockup rules (.wp-adminbar / .wp-shell /
+   .wp-sidebar) — the real WP admin already provides that chrome, so this
+   file only styles our own content.
+
+   Every custom class below is prefixed ch- (e.g. .ch-card, not .card).
+   This isn't just style — a plain ".card"/".hero"/".grid"/".chip" collided
+   with another active plugin's own same-named class on staging (their rule
+   won on the `width` property specifically, silently squashing our card to
+   ~40% width while every other property still rendered correctly, which is
+   what made it so hard to spot). wp-admin runs dozens of plugins' CSS in
+   one global namespace, so any short, common class name is a real
+   collision risk there in a way it wouldn't be inside a single React app.
+   ========================================================================== */
+
+.ch-admin {
+	--ch-blue: #0B477C;
+	--ch-blue-dark: #083655;
+	--ch-coral: #FF6B5A;
+	--ch-coral-dark: #e85a49;
+	/* Darker coral for buttons that carry white text (WCAG AA, 5.6:1); --ch-coral stays for borders and accents. */
+	--ch-coral-aa: #B93B2A;
+	--ch-coral-aa-hover: #A02F20;
+	--ch-radius-lg: 20px;
+	--ch-radius-md: 16px;
+	--ch-radius-sm: 10px;
+	/* System font stack, not a remote Google Fonts request — local-first,
+	   no external dependency (the same font stack WordPress core itself
+	   uses for wp-admin), and one less thing wp.org review has to check. */
+	--font-head: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell, 'Helvetica Neue', sans-serif;
+	--font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell, 'Helvetica Neue', sans-serif;
+
+	--card-bg: #ffffff;
+	--border: #e2e4e7;
+	--text-main: #1d2327;
+	--text-muted: #6b7280;
+	--text-faint: #98a2b3;
+
+	--status-green: #00a32a;
+	--status-green-bg: #edfaf0;
+	--status-amber: #b45309;
+	--status-amber-bg: #fdf4e3;
+	--status-orange: #c2410c;
+	--status-orange-bg: #fff1e8;
+	--status-red: #b91c1c;
+	--status-red-bg: #fce8e8;
+	--status-gray: #6b7280;
+	--status-gray-bg: #f1f2f4;
+
+	display: block;
+	width: 100%;
+	font-family: var(--font-body);
+	color: var(--text-main);
+	font-size: 14px;
+	max-width: 1180px;
+	margin: 0 20px 60px 0;
+	/* padding, not margin — margin-top on the very first element in .wrap
+	   can collapse against WP admin's own toolbar spacing (worse on sites
+	   with a second admin-bar row, like a hosting-provider notice bar,
+	   which pushes the real content down further than WP core's own CSS
+	   accounts for). Padding never collapses, so this reliably keeps the
+	   page header clear of the toolbar regardless of what's stacked above it. */
+	padding-top: 24px;
+	box-sizing: border-box;
+}
+
+/* WP core's admin.css — and other plugins' own admin CSS — apply broadly
+   inside .wrap. This reset, plus the ch- prefix on every class below, is
+   what keeps this page looking like a designed app instead of "a wp-admin
+   screen with some colors." */
+.ch-admin,
+.ch-admin input,
+.ch-admin select,
+.ch-admin button {
+	font-family: var(--font-body);
+	font-size: 14px;
+	color: var(--text-main);
+}
+
+.ch-admin * { box-sizing: border-box; }
+.ch-admin h1, .ch-admin h2, .ch-admin h3 { font-family: var(--font-head); font-weight: 400; margin: 0; }
+.ch-admin a { color: var(--ch-blue); }
+.ch-admin button { font-family: var(--font-body); cursor: pointer; }
+
+/* -------- Page header -------- */
+.ch-pagehead { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+.ch-pagehead h1 { font-size: 24px; color: var(--text-main); }
+.ch-pagehead .ch-sub { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+.ch-page-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+.ch-btn-scan { background: var(--ch-coral-aa); color: #fff !important; border: none; padding: 15px 20px; border-radius: 10px; font-weight: 700; font-size: 13px; transition: background .15s, transform .1s; }
+.ch-btn-scan:hover { background: var(--ch-coral-aa-hover); }
+.ch-btn-scan:active { transform: scale(.97); }
+.ch-btn-scan:disabled { opacity: .7; cursor: default; }
+.ch-btn-secondary { background: #fff; border: 1px solid var(--ch-coral); color: var(--text-main); padding: 15px 20px; border-radius: 10px; font-size: 13px; text-decoration: none; display: inline-block; }
+.ch-btn-secondary:hover { border-color: var(--ch-coral-dark); background: rgba(255, 107, 90, .08); }
+.ch-export-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ch-export-actions--table { flex-wrap: nowrap; }
+.ch-export-link { white-space: nowrap; padding: 7px 12px; font-size: 12px; }
+
+/* -------- Cards -------- */
+.ch-admin .ch-card { display: block; width: 100%; background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--ch-radius-md); padding: 20px; box-shadow: 0 1px 2px rgba(16, 24, 40, .04); }
+.ch-admin .ch-grid { display: grid; gap: 14px; width: 100%; }
+.ch-grid-7 { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+
+/* -------- Hero score -------- */
+.ch-hero { display: flex; align-items: center; gap: 28px; margin-bottom: 18px; flex-wrap: wrap; }
+.ch-score-ring { position: relative; width: 96px; height: 96px; flex-shrink: 0; }
+.ch-score-ring svg { transform: rotate(-90deg); }
+.ch-score-ring .ch-num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--font-head); font-size: 26px; color: var(--ch-blue); }
+.ch-status-pill { display: inline-block; font-size: 12px; font-weight: 700; padding: 4px 14px; border-radius: 999px; margin-top: 6px; }
+.ch-status-pill.healthy { background: var(--status-green-bg); color: var(--status-green); }
+.ch-status-pill.attention { background: var(--status-amber-bg); color: var(--status-amber); }
+.ch-status-pill.unhealthy { background: var(--status-orange-bg); color: var(--status-orange); }
+.ch-status-pill.critical { background: var(--status-red-bg); color: var(--status-red); }
+.ch-meta-row { display: flex; gap: 28px; margin-top: 14px; font-size: 13px; color: var(--text-muted); flex-wrap: wrap; }
+.ch-meta-row b { color: var(--text-main); display: block; font-size: 16px; font-family: var(--font-head); }
+
+/* -------- Stats row (score / critical issues / total issues) -------- */
+.ch-stats-row { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+.ch-stats-row .ch-card { margin-bottom: 0; display: flex; flex-direction: column; }
+.ch-stat-label { font-size: 12px; color: var(--text-muted); }
+.ch-stat-num { font-family: var(--font-head); font-size: 30px; color: var(--text-main); margin-top: 6px; }
+.ch-stat-critical .ch-stat-num { color: var(--status-red); }
+.ch-stat-sub { font-size: 12px; color: var(--text-faint); margin-top: 4px; }
+.ch-stat-link { font-size: 12.5px; color: var(--ch-blue); text-decoration: none; margin-top: auto; padding-top: 12px; }
+.ch-stat-link:hover { text-decoration: underline; }
+.ch-severity-dots { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+.ch-severity-dot-row { font-size: 12.5px; color: var(--text-muted); display: flex; align-items: center; gap: 7px; }
+.ch-severity-dot-row .ch-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.ch-severity-dot-row b { color: var(--text-main); margin-left: auto; }
+
+@media (max-width: 900px) {
+	.ch-stats-row { grid-template-columns: 1fr; }
+}
+
+/* -------- Score trend -------- */
+.ch-trend-axis { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-faint); margin-top: 6px; }
+
+/* -------- Category cards -------- */
+.ch-cat-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--ch-radius-sm); padding: 14px 16px; transition: border-color .15s, transform .15s, box-shadow .15s; cursor: pointer; text-decoration: none; display: block; box-shadow: 0 1px 2px rgba(16, 24, 40, .04); }
+.ch-cat-card:hover { border-color: var(--ch-blue); transform: translateY(-2px); box-shadow: 0 4px 10px rgba(16, 24, 40, .08); }
+.ch-cat-card .ch-cat-name { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+.ch-cat-card .ch-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.ch-cat-card .ch-cat-val { font-family: var(--font-head); font-size: 22px; margin-top: 6px; color: var(--text-main); }
+.ch-cat-bar { height: 5px; border-radius: 99px; background: #eef0f3; margin-top: 8px; overflow: hidden; }
+.ch-cat-bar i { display: block; height: 100%; border-radius: 99px; }
+
+/* -------- Section titles -------- */
+.ch-section-title { font-size: 16px; margin: 26px 0 10px; color: var(--text-main); }
+
+/* -------- Issue rows -------- */
+.ch-issue-row { display: flex; align-items: center; justify-content: space-between; background: var(--card-bg); border: 1px solid var(--border); border-left: 3px solid var(--border); border-radius: var(--ch-radius-sm); padding: 13px 16px; margin-bottom: 9px; cursor: pointer; transition: border-color .15s, box-shadow .15s; box-shadow: 0 1px 2px rgba(16, 24, 40, .04); }
+.ch-issue-row:hover { border-color: var(--ch-blue); box-shadow: 0 4px 10px rgba(16, 24, 40, .08); }
+.ch-issue-row--critical { border-left-color: var(--status-red); }
+.ch-issue-row--high { border-left-color: var(--status-amber); }
+.ch-issue-row--medium { border-left-color: #92660a; }
+.ch-issue-row--low { border-left-color: var(--status-gray); }
+.ch-issue-left { display: flex; align-items: center; gap: 12px; }
+.ch-sev-badge { font-size: 11px; font-weight: 700; padding: 3px 11px; border-radius: 999px; white-space: nowrap; }
+.ch-sev-badge.critical { background: var(--status-red-bg); color: var(--status-red); }
+.ch-sev-badge.high { background: var(--status-amber-bg); color: var(--status-amber); }
+.ch-sev-badge.medium { background: #fef7e0; color: #92660a; }
+.ch-sev-badge.low { background: var(--status-gray-bg); color: var(--status-gray); }
+.ch-issue-title { font-size: 14px; color: var(--text-main); }
+.ch-issue-summary { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; max-width: 520px; }
+.ch-issue-cat { font-size: 12px; color: var(--text-faint); margin-top: 2px; }
+.ch-chev { color: var(--text-faint); font-size: 16px; }
+
+.ch-view-all-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	margin-top: 8px;
+	padding: 10px 4px;
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--ch-blue);
+	text-decoration: none;
+}
+.ch-view-all-link:hover { color: var(--ch-blue-dark); text-decoration: underline; }
+.ch-view-all-link .ch-arrow { transition: transform .15s; }
+.ch-view-all-link:hover .ch-arrow { transform: translateX(3px); }
+
+/* -------- Filter bar -------- */
+.ch-filterbar { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
+.ch-chip { border: 1px solid var(--border); background: #fff; font-size: 12px; padding: 6px 14px; border-radius: 999px; color: var(--text-muted); cursor: pointer; }
+.ch-chip.active { background: var(--ch-blue); color: #fff; border-color: var(--ch-blue); }
+.ch-admin select { border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 13px; background: #fff; color: var(--text-main); }
+/* WordPress draws a disabled select's arrow with background-image only and leaves the no-repeat and size to its base select rule. The background shorthand above resets both, so the arrow tiled across the field. A disabled select needs no arrow. */
+body .ch-admin select:disabled { background-image: none; opacity: .6; cursor: not-allowed; }
+
+/* -------- Table -------- */
+.ch-admin table { display: table; width: 100%; border-collapse: collapse; }
+.ch-admin th { text-align: left; font-size: 12px; color: var(--text-muted); font-weight: 600; padding: 9px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.ch-admin td { padding: 11px 12px; font-size: 13px; border-bottom: 1px solid var(--border); }
+.ch-admin tr:last-child td { border-bottom: none; }
+.ch-status-dot { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+.ch-status-dot.pass { background: var(--status-green-bg); color: var(--status-green); }
+.ch-status-dot.warn { background: var(--status-amber-bg); color: var(--status-amber); }
+.ch-status-dot.fail { background: var(--status-red-bg); color: var(--status-red); }
+.ch-status-dot.na { background: var(--status-gray-bg); color: var(--status-gray); }
+.ch-status-dot.error { background: var(--status-orange-bg); color: var(--status-orange); }
+
+/* -------- Issue detail -------- */
+.ch-back-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin-bottom: 16px;
+	padding: 8px 12px 8px 8px;
+	border-radius: 999px;
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--ch-blue);
+	text-decoration: none;
+	cursor: pointer;
+	transition: background-color .15s, color .15s;
+}
+.ch-back-link:hover { background: var(--status-gray-bg, #f2f4f7); color: var(--ch-blue-dark); text-decoration: none; }
+.ch-back-link .ch-arrow { transition: transform .15s; }
+.ch-back-link:hover .ch-arrow { transform: translateX(-3px); }
+.ch-detail-head { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+.ch-detail-title { font-size: 20px; }
+.ch-detail-block { margin-top: 20px; }
+.ch-detail-block h3 { font-size: 13px; letter-spacing: .03em; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px; }
+.ch-detail-block p { font-size: 14px; line-height: 1.6; margin: 0; color: var(--text-main); }
+.ch-evidence-box { background: #f7f8f9; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; font-family: monospace; font-size: 12.5px; color: var(--text-main); white-space: pre-wrap; word-break: break-word; }
+.ch-admin .ch-steps { margin: 0; padding-left: 20px; }
+.ch-admin .ch-steps li { font-size: 14px; line-height: 1.9; color: var(--text-main); }
+
+/* -------- Toggle -------- */
+.ch-toggle { position: relative; width: 40px; height: 22px; border-radius: 99px; background: #d1d5db; flex-shrink: 0; cursor: pointer; transition: background .15s; border: none; padding: 0; }
+.ch-toggle.on { background: var(--ch-blue); }
+.ch-toggle .ch-knob { position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: left .15s; }
+.ch-toggle.on .ch-knob { left: 20px; }
+.ch-settings-row { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; border-bottom: 1px solid var(--border); gap: 20px; flex-wrap: wrap; }
+.ch-settings-row:last-child { border-bottom: none; }
+.ch-settings-row .ch-label { font-size: 14px; color: var(--text-main); }
+.ch-settings-row .ch-hint { font-size: 12px; color: var(--text-muted); margin-top: 3px; max-width: 440px; }
+.ch-admin input[type=number] { border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 13px; width: 80px; }
+.ch-settings-save-row { display: flex; align-items: center; gap: 12px; margin-top: 20px; }
+/* Settings: a coral edge marks the card that saves, and the Save button sits in a footer strip (same pattern as PRO settings). */
+#ch-page-settings .ch-card { border-left: 4px solid var(--ch-coral); overflow: hidden; }
+#ch-page-settings .ch-settings-row:nth-last-child(2) { border-bottom: none; }
+#ch-page-settings .ch-settings-save-row { margin: 8px -20px -20px; padding: 14px 20px; border-top: 1px solid var(--border); background: rgba(127, 127, 127, .07); }
+.ch-settings-saved-msg { font-size: 13px; color: var(--status-green); }
+
+.ch-test-email-btn { margin-top: 10px; }
+.ch-test-email-result { font-size: 12.5px; margin-top: 8px; max-width: 440px; line-height: 1.5; }
+.ch-recipient-note { font-size: 12.5px; margin-top: 8px; max-width: 440px; line-height: 1.5; color: var(--status-red, #b32d2e); }
+#ch-page-settings .ch-settings-row input.regular-text { width: 320px; max-width: 100%; margin-bottom: 8px; }
+.ch-test-email-result.success { color: var(--status-green); }
+.ch-test-email-result.failure { color: var(--status-red); }
+
+/* -------- Empty / loading states -------- */
+.ch-empty { padding: 30px 20px; text-align: center; color: var(--text-muted); font-size: 14px; }
+.ch-loading { padding: 30px 20px; text-align: center; color: var(--text-muted); font-size: 13px; }
+.ch-error { padding: 16px 18px; background: var(--status-red-bg); color: var(--status-red); border-radius: var(--ch-radius-sm); font-size: 13px; }
+
+/* -------- Upgrade to PRO page + post-scan note -------- */
+.ch-upsell-note { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: rgba(255, 107, 90, .08); border: 1px solid rgba(255, 107, 90, .28); border-radius: var(--ch-radius-sm); padding: 14px 18px; margin: 18px 0 0; flex-wrap: wrap; }
+.ch-upsell-note[hidden] { display: none; }
+.ch-upsell-note .ch-txt { font-size: 13px; color: var(--text-main); flex: 1 1 360px; }
+.ch-upsell-note .ch-txt b { color: var(--ch-coral-dark); }
+.ch-upsell-actions { display: flex; align-items: center; gap: 14px; }
+.ch-upsell-note a.ch-btn-secondary { white-space: nowrap; }
+.ch-upsell-dismiss-form { margin: 0; }
+.ch-upsell-dismiss { background: none; border: 0; padding: 0; cursor: pointer; font-size: 12.5px; color: var(--text-muted); text-decoration: none; }
+.ch-upsell-dismiss:hover { text-decoration: underline; }
+
+.ch-upgrade-hero { position: relative; background: linear-gradient(135deg, var(--ch-blue) 0%, var(--ch-blue-dark) 100%); border-radius: var(--ch-radius-lg); padding: 28px 32px; color: #fff; overflow: hidden; margin-bottom: 26px; }
+.ch-upgrade-hero::after { content: ""; position: absolute; top: -40px; right: -40px; width: 180px; height: 180px; border-radius: 50%; background: rgba(255, 255, 255, .08); pointer-events: none; }
+.ch-upgrade-hero .ch-eyebrow { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: #ffd9d4; font-weight: 700; }
+.ch-upgrade-hero h2 { font-size: 24px; margin: 8px 0 6px; font-weight: 400; color: #fff; }
+.ch-upgrade-hero p { margin: 0; font-size: 13.5px; color: #d9e6f2; line-height: 1.6; max-width: 560px; }
+.ch-upgrade-buttons { display: flex; align-items: center; gap: 12px; margin-top: 16px; position: relative; z-index: 1; flex-wrap: wrap; }
+.ch-upgrade-secondary { color: #fff !important; border: 1px solid rgba(255, 255, 255, .5); border-radius: 10px; padding: 15px 20px; font-size: 12px; font-weight: 700; text-decoration: none; }
+.ch-upgrade-secondary:hover { background: rgba(255, 255, 255, .12); }
+.ch-upgrade-hero .ch-upgrade-fine { margin-top: 14px; font-size: 12px; color: #c4d6e8; }
+.ch-explore-pro-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	background: #fff;
+	color: var(--ch-blue) !important;
+	border: none;
+	border-radius: 10px;
+	padding: 15px 20px;
+	font-size: 12px;
+	font-weight: 700;
+	text-decoration: none;
+	transition: background .15s;
+}
+.ch-explore-pro-link:hover { background: #e7f0fa; color: var(--ch-blue-dark) !important; }
+.ch-explore-pro-link span { transition: transform .15s; }
+.ch-explore-pro-link:hover span { transform: translateX(3px); }
+
+.ch-upgrade-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.ch-upgrade-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--ch-radius-md); padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, .04); }
+.ch-upgrade-card h4 { font-family: var(--font-head); font-weight: 400; font-size: 15px; margin: 0 0 6px; color: var(--text-main); }
+.ch-upgrade-card p { font-size: 12.5px; color: var(--text-muted); line-height: 1.55; margin: 0; }
+
+.ch-upgrade-compare-head, .ch-upgrade-compare-row { display: grid; grid-template-columns: 1fr 32px 1fr; gap: 12px; align-items: center; }
+.ch-upgrade-compare-head { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; }
+.ch-upgrade-compare-head span:last-child { color: var(--ch-coral-dark); }
+.ch-upgrade-compare-row { padding: 10px 0; border-top: 1px solid var(--border); font-size: 13.5px; color: var(--text-muted); }
+.ch-upgrade-compare-row strong { color: var(--text-main); font-weight: 600; }
+.ch-upgrade-arrow { color: var(--ch-coral-dark); text-align: center; }
+.ch-upgrade-compare .ch-upgrade-fine { margin: 12px 0 0; font-size: 12px; color: var(--text-muted); }
+
+@media (max-width: 782px) {
+	.ch-upgrade-compare-head { display: none; }
+	.ch-upgrade-compare-row { grid-template-columns: 1fr; gap: 2px; }
+	.ch-upgrade-arrow { display: none; }
+}
+
+
+/* Test order screen */
+.ch-to-notice { border-radius: var(--ch-radius-sm); padding: 12px 16px; margin: 0 0 16px; font-size: 13.5px; border: 1px solid var(--border); background: var(--status-gray-bg); color: var(--text-main); }
+.ch-to-notice--success { background: var(--status-green-bg); border-color: var(--status-green); }
+.ch-to-notice--error { background: var(--status-red-bg); border-color: var(--status-red); }
+.ch-admin .ch-to-risks { color: #1d2327; background: #fdecea; border: 1px solid #f1b5ae; border-radius: var(--ch-radius-md); padding: 22px 24px; margin: 0 0 20px; }
+.ch-admin .ch-to-risks-head { display: flex; gap: 14px; align-items: center; margin: 0 0 16px; }
+.ch-admin .ch-to-risks-icon { flex: none; width: 40px; height: 40px; border-radius: 50%; background: #d93a2b; color: #fff; font-size: 24px; line-height: 40px; text-align: center; }
+.ch-admin .ch-to-risks-icon::before { width: 40px; height: 40px; font-size: 24px; line-height: 40px; }
+.ch-admin .ch-to-risks h2 { margin: 0; padding: 0; font-size: 17px; font-weight: 600; color: #8a1f17; }
+.ch-admin .ch-to-risks-head p { margin: 2px 0 0; font-size: 13px; color: #8a1f17; }
+.ch-admin .ch-to-risks-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.ch-admin .ch-to-risks-col { background: #fff; border: 1px solid #f1b5ae; border-radius: var(--ch-radius-sm); padding: 14px 18px 6px; }
+.ch-admin .ch-to-risks-col h3 { margin: 0 0 6px; font-size: 14px; font-weight: 600; color: #8a1f17; display: flex; align-items: center; gap: 6px; }
+.ch-admin .ch-to-risk { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid #f6d3ce; font-size: 13.5px; line-height: 1.55; color: #1d2327; }
+.ch-admin .ch-to-risk strong { color: #1d2327; }
+.ch-admin .ch-to-risk .dashicons { flex: none; color: #d93a2b; margin-top: 1px; }
+.ch-admin .ch-to-risk--foot { margin-top: 12px; padding-bottom: 0; }
+.ch-admin .ch-to-step h2 { color: var(--text-main); }
+.ch-admin .ch-to-step p, .ch-admin .ch-to-check { color: var(--text-main); }
+.ch-admin .ch-to-step a.ch-btn-scan { display: inline-block; margin-top: 4px; text-decoration: none; }
+.ch-admin .ch-to-step a.ch-btn-scan:hover, .ch-admin .ch-to-step a.ch-btn-scan:focus { text-decoration: none; color: #fff !important; }
+.ch-to-step h2 { margin: 0 0 8px; font-size: 15px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ch-to-step p { font-size: 13.5px; line-height: 1.55; margin: 0 0 14px; }
+.ch-to-inline { margin: 12px 0 0; }
+.ch-to-check { display: block; margin: 0 0 10px; font-size: 13.5px; }
+.ch-to-hint { font-size: 12.5px; color: var(--text-muted); line-height: 1.55; }
+.ch-to-pro { margin-top: 18px; }
+.ch-to-pill { display: inline-block; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 700; background: var(--status-gray-bg); color: var(--status-gray); }
+.ch-to-pill--passed { background: var(--status-green-bg); color: var(--status-green); }
+.ch-to-pill--failed { background: var(--status-red-bg); color: var(--status-red); }
+.ch-to-pill--setup_issue { background: var(--status-amber-bg); color: var(--status-amber); }
+.ch-to-steps { list-style: none; margin: 12px 0; padding: 0; }
+.ch-to-step-row { display: flex; gap: 10px; padding: 10px 0; border-top: 1px solid var(--border); font-size: 13.5px; }
+.ch-to-step-mark { font-weight: 700; width: 18px; flex: none; }
+.ch-to-step-row--passed .ch-to-step-mark { color: var(--status-green); }
+.ch-to-step-row--failed .ch-to-step-mark { color: var(--status-red); }
+
+@media (max-width: 1000px) {
+	.ch-hero { flex-direction: column; align-items: flex-start; }
+}
+
+/* Store activity (Overview) */
+.ch-activity-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.ch-activity-tile .ch-stat-num { font-size: 26px; }
+.ch-activity-note { margin-top: 14px; max-width: none; }
+.ch-quiet-notice { border-left: 4px solid #b45309; background: #fff7ed; color: #7c2d12; margin-bottom: 12px; line-height: 1.5; }
+@media (max-width: 782px) { .ch-activity-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
