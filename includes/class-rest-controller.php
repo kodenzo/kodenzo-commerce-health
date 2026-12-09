@@ -261,6 +261,8 @@ final class REST_Controller {
 		// a small race window between this check and Scan_Engine::start_scan()
 		// creating the row — accepted for MVP scale (§64 explicitly allows
 		// deferring a stricter idempotency mechanism).
+		Scan_Engine::recover_stalled_scans();
+
 		$active = $repository->get_active_scan();
 
 		if ( null !== $active ) {
@@ -292,6 +294,9 @@ final class REST_Controller {
 	 * @return \WP_REST_Response
 	 */
 	public static function list_scans( \WP_REST_Request $request ): \WP_REST_Response {
+		// The screens ask here while a scan is in progress: if the queue has not picked it up, it runs now.
+		Scan_Engine::recover_stalled_scans();
+
 		$page     = max( 1, (int) $request->get_param( 'page' ) );
 		$per_page = (int) $request->get_param( 'per_page' );
 		$per_page = $per_page > 0 ? min( 100, $per_page ) : 20;
@@ -353,6 +358,8 @@ final class REST_Controller {
 	 * @return \WP_REST_Response
 	 */
 	public static function get_scan( \WP_REST_Request $request ): \WP_REST_Response {
+		Scan_Engine::recover_stalled_scans();
+
 		$scan = ( new Scan_Repository() )->get_scan( (string) $request->get_param( 'scan_id' ) );
 
 		if ( null === $scan ) {

@@ -1,34 +1,35 @@
 === Kodenzo Commerce Health ===
 Contributors: kodenzo
-Tags: woocommerce, checkout, health check, diagnostics, store health
+Tags: woocommerce, checkout, diagnostics, store health, health check
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.6.0
+Stable tag: 1.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Check your WooCommerce store's setup in one scan: payment gateways, shipping, tax, cron and updates. 35 read-only checks and a 0-100 health score.
+Check your WooCommerce store's setup in one scan: payment gateways, shipping, tax, cron and updates. 36 read-only checks and a 0-100 health score.
 
 == Description ==
 
-KODENZO Commerce Health is for WooCommerce store owners and the people who look after their stores. Run a scan and it checks the setup that checkout depends on: the checkout and cart pages and what is on them, checkout address fields, enabled payment gateways and whether they are in test mode, recent failed orders, shipping and tax configuration, WP-Cron and Action Scheduler health, the database, and WordPress and plugin update status.
+KODENZO Commerce Health is for WooCommerce store owners and the people who look after their stores. Run a scan and it checks the setup that checkout depends on: the checkout and cart pages and what is on them, checkout address fields, enabled payment gateways and whether they are in test mode, recent failed orders, shipping and tax configuration, WP-Cron and Action Scheduler health, WooCommerce webhooks, the database, and WordPress and plugin update status.
 
 You get a 0–100 health score and, for each problem, a plain-language explanation of why it matters and what to do about it. Results appear in wp-admin, on the Site Health screen, and as a CSV or PDF report you can share.
 
-All 35 checks are read-only: they change nothing and send nothing to Kodenzo or anyone else. They read your store's configuration and recent order counts, never customer details. A scan makes a few requests from your site to itself: its homepage, and the cart and checkout pages once each.
+All 36 checks are read-only: they change nothing and send nothing to Kodenzo or anyone else. They read your store's configuration and recent order counts, never customer details. A scan makes a few requests from your site to itself: its homepage, and the cart and checkout pages once each.
 
 Beyond scans, the plugin shows your store's last 7 days of orders, revenue, average order and failed payments next to your health score, sends a regular store health email (weekly by default) that reminds you to scan, and warns you by email when a steady store stops getting orders. These only read order counts, totals and dates, never customer details, and each can be turned off in Settings.
 
 The optional Test order tool is different, and it only does anything when an administrator presses its button. It creates one private test product, then places one clearly marked, cancelled test order through your own checkout by making requests from your site to itself. It does not test your real payment methods, it blocks the site's emails while it runs, and the test orders stay in WooCommerce until you delete them with the "Delete all test orders" button. Nothing is sent to Kodenzo or any other server.
 
-This free plugin works on its own. All 35 checks, the health score, the store figures, the reminder and quiet-period emails, and the exports are included, and nothing is locked. The one deliberate limit is the Test order tool: in the free plugin it is manual (you press the button, one test order at a time) and checks the basic checkout only. If you also want continuous monitoring and fuller checkout testing, a separate, optional paid add-on, [KODENZO Commerce Health PRO](https://kodenzo.com/products/commerce-health/), needs this plugin and adds background monitoring of payments, checkout JavaScript errors, plugin changes and checkout speed, scheduled test orders, and email alerts.
+This free plugin works on its own. All 36 checks, the health score, the store figures, the reminder and quiet-period emails, and the exports are included, and nothing is locked. The one deliberate limit is the Test order tool: in the free plugin it is manual (you press the button, one test order at a time) and checks the basic checkout only. If you also want continuous monitoring and fuller checkout testing, a separate, optional paid add-on, [KODENZO Commerce Health PRO](https://kodenzo.com/products/commerce-health/), needs this plugin and adds background monitoring of payments, checkout JavaScript errors, plugin changes and checkout speed, scheduled test orders, and email alerts.
 
-https://www.youtube.com/watch?v=uo6hUsDGIKA
+https://www.youtube.com/watch?v=8C4xijPm3L4
 
 = Features =
 
-* **35 diagnostic checks** across seven categories — Commerce, Reliability, Performance, Database, Configuration, Security, and Integrations — covering WooCommerce setup and configuration, storefront, cart and checkout page reachability, shipping and tax configuration, WP-Cron and Action Scheduler health, object cache and autoloaded options size, database connectivity and required tables, PHP version and memory limits, SSL and URL consistency, search engine visibility, WordPress core and plugin update status, and payment gateway configuration.
+* **36 diagnostic checks** across seven categories — Commerce, Reliability, Performance, Database, Configuration, Security, and Integrations — covering WooCommerce setup and configuration, storefront, cart and checkout page reachability, shipping and tax configuration, WP-Cron and Action Scheduler health, object cache and autoloaded options size, database connectivity and required tables, PHP version and memory limits, SSL and URL consistency, search engine visibility, WordPress core and plugin update status, payment gateway configuration, and webhook delivery.
+* **Webhook check** — reports an outgoing WooCommerce webhook that was switched off after repeated failed deliveries (High), or an active one with 3 or more failed deliveries (Low). A webhook switched off with no failures, or paused, is treated as deliberate. It reads the status and failure count only, sends no test delivery, and never reads delivery addresses or secrets. It does not cover your payment provider's webhooks coming into your store. When PRO is active and licensed, PRO watches webhooks continuously and this check steps aside.
 * **Checkout checks** — confirms the checkout and cart pages actually contain the WooCommerce checkout and cart, requests the cart and checkout pages once when you scan and reports a server error, a missing page or a redirect loop, reports removed checkout address fields, compares recent failed orders with finished orders (order counts only), and flags an enabled Stripe, PayPal or Braintree gateway left in test mode. These read only the on/off test-mode setting, never keys or credentials.
 * **A clear health score** — every scan produces an overall 0-100 score, a Healthy/Attention/Unhealthy/Critical status, and a per-category breakdown, plus a score trend chart across recent scans.
 * **Store activity** — orders, revenue, average order and failed payments for the last 7 days, compared with the 7 days before, on the Overview screen and in the Dashboard widget. It reads order counts, totals and dates only, never customer details, and test orders are never counted.
@@ -46,7 +47,7 @@ https://www.youtube.com/watch?v=uo6hUsDGIKA
 * **Developer hooks** — `kodenzo_ch_register_diagnostics` (add your own checks), `kodenzo_ch_issue_changed` (runs when an issue is new, reopened or changes severity) and `kodenzo_ch_alert_recipients` (adjust who receives alert emails).
 * **Optional PRO add-on** — an "Upgrade to PRO" screen and Plugins-screen link explain what the separate paid add-on adds. Both are hidden when PRO is active. The free Test order tool is manual and limited to the basic checkout.
 * **Test order (manual)** — create a private, hidden test product, then place one clearly marked test order through your real checkout (block or classic) to see that the basic checkout flow works. Administrators only, and only when you press the button. It uses a hidden test payment method, so it does not test your real payment methods, and it does not test shipping, tax or coupons. While it runs, the site's emails are blocked and WooCommerce webhooks are held back. The order is cancelled at once and kept until you remove it with "Delete all test orders".
-* **Diagnostics are read-only** — the 35 checks only read your site's configuration and recent order counts and never modify settings, content or WooCommerce data. The Test order tool creates an order only when you press its button.
+* **Diagnostics are read-only** — the 36 checks only read your site's configuration and recent order counts and never modify settings, content or WooCommerce data. The Test order tool creates an order only when you press its button.
 * **No telemetry** — no data is sent to Kodenzo or anyone else. The emails the plugin sends (critical issues, the store health email and the quiet-period warning) go only to the addresses you set, through your own site's mail. The plugin only makes requests to your own site: the homepage, cart and checkout page checks during a scan, and, when you press Run test order, a few requests to your own cart, checkout and WooCommerce APIs.
 * **Translation-ready** — every user-facing string is wrapped for translation.
 
@@ -64,7 +65,7 @@ No. KODENZO Commerce Health works on any WordPress site. Checks that specificall
 
 = What does a scan actually check? =
 
-35 diagnostics across seven categories: Commerce (WooCommerce setup and configuration, checkout page content, checkout address fields, recent failed orders, storefront reachability, cart and checkout page reachability, shipping and tax configuration), Reliability (WP-Cron and Action Scheduler health), Performance (object cache, autoloaded options size), Database (connectivity and required tables), Configuration (PHP version, memory limit, SSL, debug settings, URL consistency, search engine visibility), Security (WordPress core and plugin update status), and Integrations (payment gateway configuration and test mode). Each finding comes with a plain-language explanation and a recommended next step.
+36 diagnostics across seven categories: Commerce (WooCommerce setup and configuration, checkout page content, checkout address fields, recent failed orders, storefront reachability, cart and checkout page reachability, shipping and tax configuration), Reliability (WP-Cron and Action Scheduler health), Performance (object cache, autoloaded options size), Database (connectivity and required tables), Configuration (PHP version, memory limit, SSL, debug settings, URL consistency, search engine visibility), Security (WordPress core and plugin update status), and Integrations (payment gateway configuration and test mode, and webhook delivery). Each finding comes with a plain-language explanation and a recommended next step.
 
 = Does running a scan change anything on my site? =
 
@@ -134,6 +135,10 @@ Checkout Page Content confirms the checkout page contains the WooCommerce checko
 
 Yes, once each, and only while a scan that you started is running. The Cart and Checkout Pages Reachable check asks your own site for the checkout page, and the cart page if one is set, the way WordPress calls itself, and reports a server error (such as a 500), a missing page or a redirect that never ends. It sees what your server returns, not what a browser draws, so it cannot find JavaScript or styling problems, and it cannot prove a customer can complete checkout. If a firewall, a rate limit or your host stops the request, the check says it could not tell and does not count against your score. When the PRO add-on is active, PRO checks these pages itself every few minutes and this one-time check steps aside. Nothing is sent outside your site.
 
+= What does the webhook check look at? =
+
+WooCommerce switches a webhook off by itself after more than five failed deliveries in a row. Orders keep coming in, but the system the webhook feeds (shipping, accounting, an ERP) stops hearing about them. When you scan, the Webhook Delivery check reads the status and failure count WooCommerce has stored. It does not send a delivery, so it cannot tell whether the receiving system processed what it was sent, and it only looks at webhooks your store sends, not ones a payment provider sends to your store. It reads only when you scan, so a webhook switched off between scans is found at the next one.
+
 = Does it work with WooCommerce HPOS and the block checkout? =
 
 Yes. The plugin declares compatibility with high-performance order storage, and the checkout checks recognise both the Checkout block and the classic `[woocommerce_checkout]` shortcode. The address-fields check applies to the classic checkout.
@@ -171,6 +176,12 @@ If a scan finds something you'd rather not fix yourself, you can contact KODENZO
 9. Test order — the warnings that always show first, the test product step, and the result of a test order placed through the store's real checkout.
 
 == Changelog ==
+
+= 1.7.0 =
+* Added: a Webhook Delivery check. When you run a scan it reports an outgoing WooCommerce webhook that was switched off after failed deliveries (High) or that has 3 or more failed deliveries while still active (Low). It reads status and failure counts only. It steps aside when PRO 1.4.0 or newer is active and licensed.
+* Changed: the plugin now has 36 checks. A store where the new check finds a problem may see a lower health score than before.
+* Fixed: a scan could stay on "Scanning…" when WooCommerce's background task queue was not running, and no new scan could be started. A scan still waiting after 10 seconds now runs directly, and a scan that stops making progress for 10 minutes is marked failed.
+* Fixed: on WooCommerce's older (posts) order storage, the Test order screen counted real orders as test orders, and "Delete all test orders" could remove none of the test orders. Real orders were never deleted.
 
 = 1.6.0 =
 * Added: a Cart and Checkout Pages Reachable check. When you run a scan, it requests the cart and checkout pages once each and reports a server error, a missing page or a redirect loop. A request that is blocked or gets no answer is shown as "could not determine" and never lowers your score. It steps aside when PRO is active, because PRO checks these pages continuously.
@@ -213,6 +224,9 @@ If a scan finds something you'd rather not fix yourself, you can contact KODENZO
 * Initial release. 30 diagnostic checks across seven categories (Commerce, Reliability, Performance, Database, Configuration, Security, Integrations), an overall health score with per-category breakdown, persistent issue tracking, scan history, and configurable settings.
 
 == Upgrade Notice ==
+
+= 1.7.0 =
+Adds a Webhook Delivery check (36 checks now), so a store with a switched-off or failing webhook may see a lower score.
 
 = 1.6.0 =
 Adds a Cart and Checkout Pages Reachable check (35 checks now), so a store where it finds a problem may see a lower score. Emails now share one layout. The critical-issue and test emails are HTML instead of plain text; nothing else about them changes.

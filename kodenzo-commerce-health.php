@@ -3,7 +3,7 @@
  * Plugin Name:       Kodenzo Commerce Health
  * Plugin URI:        https://kodenzo.com/commerce-health
  * Description:       Scans WordPress and WooCommerce stores for configuration, reliability, performance, and security issues, with a clear health score.
- * Version:           1.6.0
+ * Version:           1.7.0
  * Requires at least: 6.0
  * Requires PHP:      8.1
  * Author:            Kodenzo
@@ -30,7 +30,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 // need migration handling.
 // ---------------------------------------------------------------------------
 
-define( 'KODENZO_CH_VERSION', '1.6.0' );
+define( 'KODENZO_CH_VERSION', '1.7.0' );
 define( 'KODENZO_CH_DB_VERSION', '2.0.0' ); // 1.1.0: adds ch_scans.scoring_version. 1.2.0: adds ch_diagnostic_results.recommendation_json. 2.0.0: renames all 4 tables from ch_* to kodenzo_ch_* (see Installer::maybe_migrate_legacy_identifiers()) as part of the same distinctive-prefix rename.
 define( 'KODENZO_CH_MIN_PHP', '8.1' );
 define( 'KODENZO_CH_MIN_WP', '6.0' );
@@ -279,7 +279,7 @@ class Kodenzo_CH_Plugin {
 register_activation_hook( __FILE__, array( 'Kodenzo_CH_Plugin', 'activate' ) );
 register_deactivation_hook( __FILE__, array( 'Kodenzo_CH_Plugin', 'deactivate' ) );
 
-// Hooked to 'init' rather than 'plugins_loaded'. boot() registers all 35
+// Hooked to 'init' rather than 'plugins_loaded'. boot() registers all 36
 // diagnostic checks via Default_Diagnostics::register(), and every check's
 // get_definition() calls __() for its name/description (get_id(), called
 // during registration, calls get_definition() to get at ->id). On

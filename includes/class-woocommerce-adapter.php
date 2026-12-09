@@ -83,6 +83,49 @@ final class WooCommerce_Adapter {
 		return is_string( $url ) && '' !== $url ? $url : null;
 	}
 
+	/**
+	 * Id, name, status and failure count of each outgoing webhook (up to 200). Delivery addresses and secrets are never read.
+	 *
+	 * @return array<int, array{id:int, name:string, status:string, failures:int}>|null Null when webhooks cannot be read.
+	 */
+	public function get_webhooks(): ?array {
+		if ( ! $this->is_active() || ! class_exists( 'WC_Data_Store' ) || ! function_exists( 'wc_get_webhook' ) ) {
+			return null;
+		}
+
+		try {
+			$ids      = \WC_Data_Store::load( 'webhook' )->get_webhooks_ids();
+			$webhooks = array();
+
+			foreach ( array_slice( (array) $ids, 0, 200 ) as $id ) {
+				$webhook = wc_get_webhook( (int) $id );
+
+				if ( ! $webhook ) {
+					continue;
+				}
+
+				$webhooks[] = array(
+					'id'       => (int) $id,
+					'name'     => wp_strip_all_tags( (string) $webhook->get_name() ),
+					'status'   => (string) $webhook->get_status(),
+					'failures' => (int) $webhook->get_failure_count(),
+				);
+			}
+
+			return $webhooks;
+		} catch ( \Throwable $e ) {
+			return null;
+		}
+	}
+
+	/**
+	 * WooCommerce switches a webhook off once its failures pass this number.
+	 */
+	public function get_webhook_failure_limit(): int {
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own filter, read so this matches its behaviour.
+		return (int) apply_filters( 'woocommerce_max_webhook_delivery_failures', 5 );
+	}
+
 	public function page_is_published( int $page_id ): bool {
 		if ( $page_id <= 0 ) {
 			return false;

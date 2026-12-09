@@ -72,6 +72,7 @@ final class Default_Diagnostics {
 			// Integrations.
 			new Integration_Payment_Gateway_Configuration_Check(),
 			new Integration_Payment_Gateway_Test_Mode_Check(),
+			new Integration_Webhook_Delivery_Check(),
 		);
 
 		foreach ( $checks as $check ) {

@@ -56,6 +56,9 @@ final class Diagnostic_Thresholds {
 	const ACTION_SCHEDULER_FAILED_WARNING = 1;
 	const ACTION_SCHEDULER_FAILED_FAIL    = 10;
 
+	// Failed deliveries in a row at which an active webhook is flagged. WooCommerce switches it off after more than 5.
+	const WEBHOOK_FAILURE_WARNING = 3;
+
 	// Action Scheduler — how many hours overdue a pending action must be to
 	// count as "stale," and how overdue before that becomes a FAIL.
 	const ACTION_SCHEDULER_STALE_HOURS      = 6;

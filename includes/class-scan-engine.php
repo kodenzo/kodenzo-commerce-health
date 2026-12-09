@@ -21,6 +21,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Scan_Engine {
 
+	/** Seconds a scan may wait in the background queue before the next request that looks at it runs it directly. */
+	const QUEUE_WAIT_SECONDS = 10;
+
+	/** Seconds without progress after which a started scan is treated as dead. */
+	const NO_PROGRESS_SECONDS = 600;
+
 	/**
 	 * Creates a scan record and hands it off to the queue provider —
 	 * Action Scheduler if available, otherwise the synchronous fallback
@@ -43,10 +49,52 @@ final class Scan_Engine {
 	}
 
 	/**
+	 * Unsticks scans the background queue has not handled, so a stalled queue still gives results and never blocks the
+	 * next scan. A waiting scan is run here and now (older waiting ones are cancelled); a started scan that has made no
+	 * progress for a long time is marked failed.
+	 *
+	 * @return void
+	 */
+	public static function recover_stalled_scans(): void {
+		$repository = new Scan_Repository();
+		$run_one    = null;
+
+		foreach ( $repository->get_unfinished_scans() as $scan ) {
+			$waiting = in_array( $scan['status'], array( Scan_Repository::STATUS_CREATED, Scan_Repository::STATUS_QUEUED ), true );
+
+			// While a scan runs, started_at is stamped again after every check, so it also shows the latest progress.
+			$since = ( ! $waiting && ! empty( $scan['started_at'] ) ) ? $scan['started_at'] : $scan['created_at'];
+			$age   = time() - (int) strtotime( $since . ' UTC' );
+
+			if ( ! $waiting ) {
+				if ( $age >= self::NO_PROGRESS_SECONDS ) {
+					$repository->update_scan_status( $scan['scan_uuid'], Scan_Repository::STATUS_FAILED );
+				}
+				continue;
+			}
+
+			if ( $age < self::QUEUE_WAIT_SECONDS ) {
+				continue;
+			}
+
+			if ( null === $run_one ) {
+				$run_one = $scan['scan_uuid'];
+			} else {
+				$repository->update_scan_status( $scan['scan_uuid'], Scan_Repository::STATUS_CANCELLED );
+			}
+		}
+
+		if ( null !== $run_one ) {
+			self::run_scan( $run_one );
+		}
+	}
+
+	/**
 	 * Runs every registered diagnostic for a scan and finalizes it.
 	 *
 	 * This is the actual worker — called either immediately (synchronous
-	 * provider) or from the Action Scheduler job callback.
+	 * provider), from the Action Scheduler job callback, or by
+	 * recover_stalled_scans(). Only the first caller runs a given scan.
 	 *
 	 * @param string $scan_uuid The scan to run.
 	 * @return void
@@ -60,14 +108,9 @@ final class Scan_Engine {
 		}
 
 		// Idempotency guard (CH-CANON-013 §22): a scan job must be safe to
-		// retry. If this scan already reached a finished state, do nothing.
-		$finished_statuses = array(
-			Scan_Repository::STATUS_COMPLETED,
-			Scan_Repository::STATUS_FAILED,
-			Scan_Repository::STATUS_CANCELLED,
-		);
-
-		if ( in_array( $scan['status'], $finished_statuses, true ) ) {
+		// retry. Only a waiting scan can be claimed, so a finished scan, or
+		// one another request is already running, is left alone.
+		if ( ! $repository->claim_scan( $scan_uuid ) ) {
 			return;
 		}
 

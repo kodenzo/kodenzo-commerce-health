@@ -66,6 +66,8 @@ final class Scan_Repository {
 			array( '%s', '%s', '%s', '%s', '%d', '%d', '%d', '%s', '%d' )
 		);
 
+		$this->forget_cached_lists();
+
 		return $scan_uuid;
 	}
 
@@ -141,6 +143,76 @@ final class Scan_Repository {
 		);
 
 		wp_cache_delete( 'ch_scan_' . $scan_uuid, 'kodenzo_ch' );
+		$this->forget_cached_lists();
+	}
+
+	/**
+	 * Moves a waiting scan to RUNNING in one statement, so that only one worker can ever run it (the queued job and the
+	 * stalled-queue fallback can reach it at the same time).
+	 *
+	 * @param string $scan_uuid The scan to claim.
+	 * @return bool False when someone else has it, or it is no longer waiting.
+	 */
+	public function claim_scan( string $scan_uuid ): bool {
+		global $wpdb;
+
+		$table = $wpdb->prefix . 'kodenzo_ch_scans';
+
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery -- $table is our own prefixed internal table name; every value goes through prepare(); a claim must never be served from cache.
+		$claimed = $wpdb->query(
+			$wpdb->prepare(
+				"UPDATE {$table} SET status = %s, started_at = %s WHERE scan_uuid = %s AND status IN (%s, %s)",
+				self::STATUS_RUNNING,
+				current_time( 'mysql', true ),
+				$scan_uuid,
+				self::STATUS_CREATED,
+				self::STATUS_QUEUED
+			)
+		);
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery
+
+		wp_cache_delete( 'ch_scan_' . $scan_uuid, 'kodenzo_ch' );
+		$this->forget_cached_lists();
+
+		return 1 === (int) $claimed;
+	}
+
+	/**
+	 * Every scan that has not finished, newest first. Read fresh each time: a cached answer would hide a stalled scan.
+	 *
+	 * @return array[]
+	 */
+	public function get_unfinished_scans(): array {
+		global $wpdb;
+
+		$table = $wpdb->prefix . 'kodenzo_ch_scans';
+
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery -- $table is our own prefixed internal table name; every value goes through prepare().
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT * FROM {$table} WHERE status IN (%s, %s, %s, %s, %s) ORDER BY id DESC",
+				self::STATUS_CREATED,
+				self::STATUS_QUEUED,
+				self::STATUS_INITIALIZING,
+				self::STATUS_RUNNING,
+				self::STATUS_FINALIZING
+			),
+			ARRAY_A
+		);
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery
+
+		return $rows ?: array();
+	}
+
+	/**
+	 * Drops the cached "active scan" and scan lists after a scan is added or changes, so a persistent object cache cannot
+	 * keep showing a finished scan as running.
+	 *
+	 * @return void
+	 */
+	private function forget_cached_lists(): void {
+		wp_cache_delete( 'ch_active_scan', 'kodenzo_ch' );
+		wp_cache_set( 'last_changed', microtime(), 'kodenzo_ch_scans' );
 	}
 
 	/**
@@ -195,7 +267,7 @@ final class Scan_Repository {
 	public function list_scans( int $page, int $per_page, ?string $status = null ): array {
 		global $wpdb;
 
-		$cache_key = 'ch_list_scans_' . $page . '_' . $per_page . '_' . ( $status ?? 'all' );
+		$cache_key = 'ch_list_scans_' . $page . '_' . $per_page . '_' . ( $status ?? 'all' ) . '_' . wp_cache_get_last_changed( 'kodenzo_ch_scans' );
 		$cached    = wp_cache_get( $cache_key, 'kodenzo_ch' );
 
 		if ( false !== $cached ) {

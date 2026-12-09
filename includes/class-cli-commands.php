@@ -35,18 +35,9 @@ final class CLI_Commands {
 		$repository = new Scan_Repository();
 		$scan_uuid  = Scan_Engine::start_scan( 'MANUAL' );
 
-		// The synchronous provider runs inline, so the scan is likely
-		// already finished by the time control returns here. The Action
-		// Scheduler provider does not run inline — poll briefly to cover
-		// that case too.
-		$scan     = $repository->get_scan( $scan_uuid );
-		$attempts = 0;
-
-		while ( $scan && ! in_array( $scan['status'], array( Scan_Repository::STATUS_COMPLETED, Scan_Repository::STATUS_FAILED, Scan_Repository::STATUS_CANCELLED ), true ) && $attempts < 20 ) {
-			sleep( 1 );
-			$scan = $repository->get_scan( $scan_uuid );
-			++$attempts;
-		}
+		// Run it in this process rather than waiting for the background queue. If the scan already ran, this does nothing.
+		Scan_Engine::run_scan( $scan_uuid );
+		$scan = $repository->get_scan( $scan_uuid );
 
 		\WP_CLI::log( sprintf( 'Scan UUID: %s', $scan_uuid ) );
 		\WP_CLI::log( sprintf( 'Status: %s', $scan['status'] ?? 'unknown' ) );

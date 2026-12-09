@@ -110,12 +110,8 @@ if ( function_exists( 'wc_get_orders' ) ) {
 			'status'     => array_keys( wc_get_order_statuses() ),
 			'limit'      => -1,
 			'return'     => 'ids',
-			'meta_query' => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- one-off uninstall cleanup.
-				array(
-					'key'   => '_kodenzo_ch_test_order',
-					'value' => '1',
-				),
-			),
+			'meta_key'   => '_kodenzo_ch_test_order', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- one-off uninstall cleanup.
+			'meta_value' => '1', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- as above.
 		)
 	);
 

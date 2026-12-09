@@ -2,13 +2,13 @@
 
 A free WordPress plugin that checks a WooCommerce store's setup and explains what to fix.
 
-[Download from WordPress.org](https://wordpress.org/plugins/kodenzo-commerce-health/) · [Product page](https://kodenzo.com/commerce-health/) · [Video walkthrough](https://www.youtube.com/watch?v=uo6hUsDGIKA)
+[Download from WordPress.org](https://wordpress.org/plugins/kodenzo-commerce-health/) · [Product page](https://kodenzo.com/commerce-health/) · [Video walkthrough](https://www.youtube.com/watch?v=8C4xijPm3L4)
 
 ![Overview screen with health score and priority issues](https://ps.w.org/kodenzo-commerce-health/assets/screenshot-1.jpeg)
 
 ## What it does
 
-- **35 read-only checks** across seven categories: checkout and cart pages, payment gateway setup, recent failed orders, shipping and tax, WP-Cron and Action Scheduler, database, performance, configuration, security and updates.
+- **36 read-only checks** across seven categories: checkout and cart pages, payment gateway setup, recent failed orders, shipping and tax, WP-Cron and Action Scheduler, database, performance, configuration, security and updates.
 - **A 0 to 100 health score**, with a plain-language explanation and next step for each problem.
 - **Reports** as CSV or PDF, plus results on the WordPress Site Health screen.
 - **Store activity** for the last 7 days, a store health email, and a warning when a steady store stops getting orders.

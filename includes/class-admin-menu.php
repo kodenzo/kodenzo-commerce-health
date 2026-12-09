@@ -199,7 +199,7 @@ final class Admin_Menu {
 					'trendUnavailable'      => __( 'Score trend is unavailable right now.', 'kodenzo-commerce-health' ),
 					'trendNotEnoughData'    => __( 'Run a few more scans to see a trend here.', 'kodenzo-commerce-health' ),
 
-					// Category display names. Each of the 35 checks self-
+					// Category display names. Each of the 36 checks self-
 					// reports one of these category slugs (Diagnostic_Definition
 					// ->category); the dashboard previously just capitalized
 					// the raw slug client-side, which meant category names

@@ -359,12 +359,9 @@ final class Test_Order {
 				'limit'      => 1,
 				'paginate'   => true,
 				'return'     => 'ids',
-				'meta_query' => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- one small, button-triggered query that finds the marked test orders.
-					array(
-						'key'   => self::ORDER_META,
-						'value' => '1',
-					),
-				),
+				// meta_key and meta_value work on both order storage types; WooCommerce's older posts storage ignores meta_query.
+				'meta_key'   => self::ORDER_META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- one small query that finds the marked test orders.
+				'meta_value' => '1', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- as above.
 			)
 		);
 
@@ -392,12 +389,8 @@ final class Test_Order {
 					'status'     => array_keys( wc_get_order_statuses() ),
 					'limit'      => 50,
 					'return'     => 'ids',
-					'meta_query' => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- one small, button-triggered query that finds the marked test orders.
-						array(
-							'key'   => self::ORDER_META,
-							'value' => '1',
-						),
-					),
+					'meta_key'   => self::ORDER_META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- one small, button-triggered query that finds the marked test orders.
+					'meta_value' => '1', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- as above.
 				)
 			);
 
